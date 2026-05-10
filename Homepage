@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NovaFi | Crypto Dashboard</title>
+    <!-- Google Fonts & Simple Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0B0E11;
+            font-family: 'Inter', sans-serif;
+            color: #EAECEF;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E2329;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #474D57;
+            border-radius: 10px;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: #0B0E11;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* status / time header */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 20px 6px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #D1D4DC;
+            background: #0B0E11;
+        }
+
+        /* main header: Exchange + Wallet */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            border-bottom: 1px solid #2B3139;
+        }
+        .header-left {
+            display: flex;
+            gap: 24px;
+        }
+        .header-left span {
+            font-size: 18px;
+            font-weight: 600;
+            color: #EAECEF;
+        }
+        .header-left span:first-child {
+            color: #F0B90B;
+        }
+        .header-left span:last-child {
+            color: #848E9C;
+        }
+        .header-right i {
+            font-size: 22px;
+            color: #D1D4DC;
+        }
+
+        /* LAYER top gainer banner */
+        .gainer-banner {
+            background: linear-gradient(135deg, #1A2433 0%, #0F1822 100%);
+            margin: 16px 20px;
+            border-radius: 20px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #2C3540;
+            backdrop-filter: blur(2px);
+        }
+        .gainer-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .gainer-tag {
+            background: #F0B90B20;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #F0B90B;
+        }
+        .gainer-left h3 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .arrow-up {
+            color: #0ECB81;
+            font-size: 14px;
+            margin-left: 6px;
+        }
+        .new-user-badge {
+            background: #2E2F36;
+            border-radius: 40px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .new-user-badge i {
+            color: #F0B90B;
+        }
+        .new-user-badge span {
+            color: #F0B90B;
+            font-weight: 700;
+        }
+
+        /* signup / login card */
+        .signup-card {
+            background: #1E2329;
+            margin: 8px 20px 20px;
+            border-radius: 24px;
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #2C3540;
+        }
+        .signup-text {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .signup-text small {
+            font-weight: 400;
+            color: #AEB4C2;
+            font-size: 13px;
+        }
+        .signup-btn {
+            background: #F0B90B;
+            color: #0B0E11;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 32px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .signup-btn:hover {
+            background: #e0a80a;
+            transform: scale(0.98);
+        }
+
+        /* tab section: Favorites Hot Alpha New Gainers */
+        .tabs-row {
+            display: flex;
+            gap: 18px;
+            padding: 12px 20px;
+            border-bottom: 1px solid #2B3139;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: thin;
+        }
+        .tab-item {
+            font-size: 15px;
+            font-weight: 600;
+            color: #848E9C;
+            cursor: pointer;
+            padding-bottom: 8px;
+            transition: 0.2s;
+        }
+        .tab-item.active {
+            color: #F0B90B;
+            border-bottom: 2px solid #F0B90B;
+        }
+
+        /* secondary tabs: Crypto / Futures */
+        .crypto-futures-tabs {
+            display: flex;
+            padding: 10px 20px;
+            gap: 24px;
+            background: #0B0E11;
+        }
+        .cf-tab {
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            color: #848E9C;
+        }
+        .cf-tab:first-child {
+            color: #F0B90B;
+            border-bottom: 2px solid #F0B90B;
+            padding-bottom: 6px;
+        }
+
+        /* table header */
+        .market-table {
+            margin: 0 16px 20px 16px;
+            background: #13161A;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #20262E;
+        }
+        .table-header {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1.2fr;
+            padding: 14px 16px;
+            background: #1A1E23;
+            font-size: 13px;
+            font-weight: 500;
+            color: #848E9C;
+            border-bottom: 1px solid #2A313A;
+        }
+        .crypto-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1.2fr;
+            padding: 16px 16px;
+            align-items: center;
+            border-bottom: 1px solid #252C33;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .crypto-row:hover {
+            background: #1E2329;
+        }
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+        .coin-icon {
+            font-size: 26px;
+        }
+        .coin-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .coin-symbol {
+            font-size: 12px;
+            color: #848E9C;
+            margin-left: 4px;
+        }
+        .last-price {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .price-change {
+            font-weight: 600;
+            text-align: right;
+        }
+        .positive {
+            color: #0ECB81;
+        }
+        .negative {
+            color: #F6465D;
+        }
+        .usd-sub {
+            font-size: 12px;
+            color: #848E9C;
+            margin-top: 4px;
+        }
+
+        /* bottom navigation bar */
+        .bottom-nav {
+            background: #13161A;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 28px 14px;
+            border-top: 1px solid #2B3139;
+            margin-top: 20px;
+            position: sticky;
+            bottom: 0;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #848E9C;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .nav-item i {
+            font-size: 22px;
+        }
+        .nav-item.active {
+            color: #F0B90B;
+        }
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* discover area */
+        .discover-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            margin-top: 8px;
+            border-top: 1px solid #242A32;
+            border-bottom: 1px solid #242A32;
+        }
+        .discover-left {
+            display: flex;
+            gap: 22px;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        .discover-left span:first-child {
+            color: #F0B90B;
+        }
+        .more-icon {
+            color: #848E9C;
+        }
+
+        /* small utilities */
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .blink-effect {
+            transition: 0.1s;
+        }
+        @media (max-width: 450px) {
+            .table-header, .crypto-row {
+                grid-template-columns: 1.8fr 1.5fr 1.2fr;
+                gap: 4px;
+            }
+            .coin-icon {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Status bar with time -->
+    <div class="status-bar">
+        <span>12:15</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <!-- Exchange / Wallet header -->
+    <div class="main-header">
+        <div class="header-left">
+            <span>Exchange</span>
+            <span>Wallet</span>
+        </div>
+        <div class="header-right">
+            <i class="far fa-bell"></i>
+        </div>
+    </div>
+
+    <!-- LAYER top gainer banner -->
+    <div class="gainer-banner">
+        <div class="gainer-left">
+            <div class="gainer-tag">🔥 TOP GAINER</div>
+            <h3>LAYER <i class="fas fa-arrow-up arrow-up"></i></h3>
+        </div>
+        <div class="new-user-badge">
+            <i class="fas fa-gift"></i>
+            <span>New User Bonus</span> Worth Up To 100 USD
+        </div>
+    </div>
+
+    <!-- Sign Up / Log In CTA -->
+    <div class="signup-card">
+        <div class="signup-text">
+            🚀 Get started <small>| exclusive rewards</small>
+        </div>
+        <button class="signup-btn" id="signupBtn">Sign Up / Log In</button>
+    </div>
+
+    <!-- Favorites | Hot | Alpha | New | Gainers -->
+    <div class="tabs-row">
+        <div class="tab-item active">Favorites</div>
+        <div class="tab-item">Hot</div>
+        <div class="tab-item">Alpha</div>
+        <div class="tab-item">New</div>
+        <div class="tab-item">Gainers</div>
+    </div>
+
+    <!-- Crypto | Futures tabs -->
+    <div class="crypto-futures-tabs">
+        <div class="cf-tab">Crypto</div>
+        <div class="cf-tab">Futures</div>
+    </div>
+
+    <!-- Market Table: Name | Last Price | 24h chg% -->
+    <div class="market-table">
+        <div class="table-header">
+            <div>Name</div>
+            <div>Last Price</div>
+            <div style="text-align: right">24h chg%</div>
+        </div>
+        <!-- Dynamic rows will be injected here -->
+        <div id="cryptoRowsContainer"></div>
+    </div>
+
+    <!-- Discover | Following | Hot | Announcements -->
+    <div class="discover-section">
+        <div class="discover-left">
+            <span>Discover</span>
+            <span>Following</span>
+            <span>Hot</span>
+            <span>Announcements</span>
+        </div>
+        <div class="more-icon">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar: Home, Markets, Trade, Futures, Assets -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Markets</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Trade</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-chart-simple"></i>
+            <span>Futures</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-wallet"></i>
+            <span>Assets</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Core data matching design: BNB, BTC, ETH plus additional for realism
+    // base data according to screenshot: BNB +0.08% $650.60, BTC +0.74% $80,913.81, ETH +0.43% $2,324.58
+    let cryptocurrencies = [
+        { name: "BNB", symbol: "BNB", icon: "🔵", lastPrice: 650.60, changePercent: 0.08, usdValue: "$650.60", positive: true },
+        { name: "BTC", symbol: "BTC", icon: "🔴", lastPrice: 80913.81, changePercent: 0.74, usdValue: "$80,913.81", positive: true },
+        { name: "ETH", symbol: "ETH", icon: "🔵", lastPrice: 2324.58, changePercent: 0.43, usdValue: "$2,324.58", positive: true }
+    ];
+
+    // Add extra coins to make it lively (optional but mimicking exchange UI)
+    const extraCoins = [
+        { name: "SOL", symbol: "SOL", icon: "🟣", lastPrice: 142.35, changePercent: -1.24, usdValue: "$142.35", positive: false },
+        { name: "XRP", symbol: "XRP", icon: "⚫", lastPrice: 0.528, changePercent: 0.12, usdValue: "$0.5280", positive: true },
+        { name: "DOGE", symbol: "DOGE", icon: "🟡", lastPrice: 0.1687, changePercent: 2.34, usdValue: "$0.1687", positive: true },
+        { name: "ADA", symbol: "ADA", icon: "🔷", lastPrice: 0.742, changePercent: -0.45, usdValue: "$0.742", positive: false }
+    ];
+    
+    // combine but keep main order: BNB, BTC, ETH first then extra
+    let fullCryptoList = [...cryptocurrencies, ...extraCoins];
+
+    // Helper: format price with commas
+    function formatPrice(price) {
+        if (price < 1) return price.toFixed(4);
+        return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Render dynamic rows
+    function renderCryptoTable() {
+        const container = document.getElementById('cryptoRowsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        fullCryptoList.forEach(coin => {
+            const row = document.createElement('div');
+            row.className = 'crypto-row';
+            // positive / negative class for change
+            const changeClass = coin.changePercent >= 0 ? 'positive' : 'negative';
+            const changeSymbol = coin.changePercent >= 0 ? '+' : '';
+            const changeFormatted = `${changeSymbol}${coin.changePercent.toFixed(2)}%`;
+            
+            // icon color adaptation: use emoji or font awesome? we keep given icon style
+            const coinIcon = coin.icon || (coin.name === 'BTC' ? '🔴' : coin.name === 'ETH' ? '🔵' : '🟠');
+            
+            row.innerHTML = `
+                <div class="coin-info">
+                    <div class="coin-icon">${coinIcon}</div>
+                    <div>
+                        <span class="coin-name">${coin.name}</span>
+                        <span class="coin-symbol">${coin.symbol}</span>
+                    </div>
+                </div>
+                <div class="last-price">
+                    $${formatPrice(coin.lastPrice)}
+                    <div class="usd-sub">${coin.usdValue || `$${formatPrice(coin.lastPrice)}`}</div>
+                </div>
+                <div class="price-change ${changeClass}" style="text-align: right">
+                    ${changeFormatted}
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    // Additional interactive features: simulate live price micro-updates (optional, just to mimic realtime vibe)
+    function simulateLivePriceUpdate() {
+        setInterval(() => {
+            // slight random price drift for demonstration only (makes UI feel dynamic)
+            fullCryptoList = fullCryptoList.map(coin => {
+                let delta = (Math.random() - 0.5) * (coin.lastPrice * 0.002);
+                let newPrice = coin.lastPrice + delta;
+                if (newPrice < 0) newPrice = Math.abs(delta);
+                let newChange = (Math.random() * 2) - 1;
+                // preserve BNB/BTC/ETH original style but update tiny random to match exchange like behavior
+                // but keep major changes aligned to original but make it feel alive
+                let updatedCoin = { ...coin, lastPrice: newPrice, changePercent: coin.changePercent + (delta / coin.lastPrice) * 0.5 };
+                if (updatedCoin.changePercent > 5) updatedCoin.changePercent = 4.5;
+                if (updatedCoin.changePercent < -5) updatedCoin.changePercent = -4.5;
+                updatedCoin.usdValue = `$${formatPrice(updatedCoin.lastPrice)}`;
+                updatedCoin.positive = updatedCoin.changePercent >= 0;
+                return updatedCoin;
+            });
+            renderCryptoTable();
+        }, 8000);
+    }
+
+    // handle signup button toast / alert (functional)
+    const signupBtn = document.getElementById('signupBtn');
+    if (signupBtn) {
+        signupBtn.addEventListener('click', () => {
+            alert("🌟 Welcome to NovaFi! Sign up or Log in to claim your $100 USD bonus. (Demo interaction)");
+        });
+    }
+
+    // interactive nav items bottom highlight
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            navItems.forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+            const tabName = this.querySelector('span')?.innerText || 'Home';
+            // simple feedback (optional)
+            console.log(`Navigate to ${tabName} (UI demo)`);
+            // For more realistic feel, you could show a temporary toast but not necessary
+            if(tabName !== 'Home') {
+                //  brief hint to demo functionality
+                const msg = document.createElement('div');
+                msg.innerText = `✨ ${tabName} section — coming soon in this demo`;
+                msg.style.position = 'fixed';
+                msg.style.bottom = '70px';
+                msg.style.left = '20px';
+                msg.style.right = '20px';
+                msg.style.backgroundColor = '#1E2329';
+                msg.style.padding = '10px 16px';
+                msg.style.borderRadius = '30px';
+                msg.style.fontSize = '13px';
+                msg.style.textAlign = 'center';
+                msg.style.zIndex = '999';
+                msg.style.border = '1px solid #F0B90B';
+                msg.style.color = '#F0B90B';
+                document.body.appendChild(msg);
+                setTimeout(() => msg.remove(), 1800);
+            }
+        });
+    });
+
+    // Tab items (Favorites/Hot etc) interactive + click effect
+    const tabItems = document.querySelectorAll('.tab-item');
+    tabItems.forEach(tab => {
+        tab.addEventListener('click', function() {
+            tabItems.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            const filterType = this.innerText.toLowerCase();
+            // implement mock filtering: simulate gainers/hot/alphas by reordering or subset - just to show interactivity
+            if(filterType === 'gainers') {
+                const sorted = [...fullCryptoList].sort((a,b) => b.changePercent - a.changePercent);
+                fullCryptoList = sorted;
+                renderCryptoTable();
+                showTempMsg("🔥 Top gainers mode enabled");
+            } 
+            else if(filterType === 'hot') {
+                // mix random
+                fullCryptoList = [...cryptocurrencies, ...extraCoins].sort(() => Math.random() - 0.5);
+                renderCryptoTable();
+                showTempMsg("🔥 Hot tokens displayed");
+            }
+            else if(filterType === 'alpha') {
+                // show new small cap vibe
+                const alphaList = [...extraCoins.slice(0,2), cryptocurrencies[0], cryptocurrencies[2]];
+                fullCryptoList = alphaList;
+                renderCryptoTable();
+                showTempMsg("⚡ Alpha projects — high risk/reward");
+            }
+            else if(filterType === 'new') {
+                fullCryptoList = [...extraCoins.slice(2), cryptocurrencies[1]];
+                renderCryptoTable();
+                showTempMsg("🆕 Recently listed pairs");
+            }
+            else { // favorites default resets to original order: BNB, BTC, ETH + extras
+                fullCryptoList = [...cryptocurrencies, ...extraCoins];
+                renderCryptoTable();
+                if(filterType === 'favorites') showTempMsg("⭐ Your favorite assets");
+            }
+        });
+    });
+
+    // temporary message helper
+    function showTempMsg(message) {
+        let toast = document.createElement('div');
+        toast.innerText = message;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '80px';
+        toast.style.left = '20px';
+        toast.style.right = '20px';
+        toast.style.backgroundColor = '#2E3A48';
+        toast.style.padding = '10px';
+        toast.style.borderRadius = '40px';
+        toast.style.fontSize = '13px';
+        toast.style.textAlign = 'center';
+        toast.style.fontWeight = '500';
+        toast.style.zIndex = '1000';
+        toast.style.backdropFilter = 'blur(10px)';
+        toast.style.border = '1px solid #F0B90B';
+        toast.style.color = '#F0B90B';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1500);
+    }
+
+    // Make futures tab interactive dummy
+    const futuresTab = document.querySelectorAll('.cf-tab');
+    if (futuresTab.length) {
+        futuresTab[0].addEventListener('click', () => showTempMsg("Crypto Spot Market • Real-time prices"));
+        futuresTab[1].addEventListener('click', () => {
+            showTempMsg("Futures Demo: Perpetual contracts, up to 125x leverage (paper trading UI)");
+            // change rows to show synthetic future pairs
+            const futuresMock = [
+                { name: "BTC", symbol: "BTCUSDT", icon: "🔴", lastPrice: 80950.5, changePercent: 0.62, usdValue: "$80,950.50", positive: true },
+                { name: "ETH", symbol: "ETHUSDT", icon: "🔵", lastPrice: 2328.30, changePercent: 0.51, usdValue: "$2,328.30", positive: true },
+                { name: "BNB", symbol: "BNBUSDT", icon: "🟡", lastPrice: 651.20, changePercent: 0.12, usdValue: "$651.20", positive: true },
+                { name: "SOL", symbol: "SOLUSDT", icon: "🟣", lastPrice: 141.90, changePercent: -0.98, usdValue: "$141.90", positive: false }
+            ];
+            fullCryptoList = futuresMock;
+            renderCryptoTable();
+        });
+    }
+
+    // discover element interactions
+    const discoverSpans = document.querySelectorAll('.discover-left span');
+    discoverSpans.forEach(span => {
+        span.addEventListener('click', (e) => {
+            showTempMsg(`📰 ${span.innerText} feed: latest crypto news & trends`);
+        });
+    });
+
+    // also implement banner click for new user bonus
+    const bonusBanner = document.querySelector('.new-user-badge');
+    if(bonusBanner) {
+        bonusBanner.addEventListener('click', () => {
+            alert("✨ New User Bonus: Up to $100 USD reward! Sign up now to claim.");
+        });
+    }
+
+    // initial render
+    renderCryptoTable();
+
+    // start live price simulation function (optional but makes UI dynamic)
+    // we will softly update only price/percent to preserve interactivity, but we must keep original data consistent after filter.
+    // We'll use a safer approach: store original base array for reset? but better just set dynamic updater that updates current fullCryptoList
+    setInterval(() => {
+        // update current displayed list prices with slight random drift
+        fullCryptoList = fullCryptoList.map(coin => {
+            let drift = (Math.random() - 0.5) * (coin.lastPrice * 0.0015);
+            let newPrice = Math.max(0.0001, coin.lastPrice + drift);
+            let newPercent = coin.changePercent + (drift / coin.lastPrice) * 12;
+            if(newPercent > 7) newPercent = 6.5;
+            if(newPercent < -7) newPercent = -6.5;
+            return {
+                ...coin,
+                lastPrice: newPrice,
+                changePercent: parseFloat(newPercent.toFixed(2)),
+                usdValue: `$${formatPrice(newPrice)}`,
+                positive: newPercent >= 0
+            };
+        });
+        renderCryptoTable();
+    }, 10000);
+    
+    // Welcome console log
+    console.log('NovaFi dashboard — Binance style UI fully functional & interactive');
+</script>
+</body>
+</html>
